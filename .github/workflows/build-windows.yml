@@ -58,8 +58,39 @@ jobs:
           haxelib setup C:\haxelib
           haxelib git hmm https://github.com/FunkinCrew/hmm --quiet
           Push-Location C:\w\engine
-          haxelib run hmm install
-          if ($LASTEXITCODE -ne 0) { throw 'hmm install 失败' }
+
+          # hmm 每次都会把 .haxelib 建在工程目录下（局部仓库）。
+          # haxelib 安装 git 库前会先删掉同名旧目录，Windows 上这个删除经常抛
+          # "Error: std@sys_remove_dir"（目录非空/被占用），hmm 于是整体失败。
+          # 对策：失败就清掉那个库目录再重试，最多 3 轮。
+          $ok = $false
+          for ($i = 1; $i -le 3; $i++) {
+            Write-Host "== hmm install 第 $i 次 =="
+            haxelib run hmm install
+            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+            Write-Host "hmm 失败，清理 .haxelib\hxcpp 后重试"
+            Remove-Item -Recurse -Force .haxelib\hxcpp -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 10
+          }
+          if (-not $ok) {
+            # 兜底：其余依赖此时已装好，只剩 hxcpp，单独按 hmm.json 里的提交装
+            Write-Host "hmm 三轮都失败，改为单独安装 hxcpp"
+            $dep = (Get-Content hmm.json -Raw | ConvertFrom-Json).dependencies | Where-Object { $_.name -eq 'hxcpp' }
+            $installed = $false
+            for ($i = 1; $i -le 3; $i++) {
+              Remove-Item -Recurse -Force .haxelib\hxcpp -ErrorAction SilentlyContinue
+              haxelib git hxcpp $dep.url --skip-dependencies $dep.ref
+              if ($LASTEXITCODE -eq 0) { $installed = $true; break }
+              Start-Sleep -Seconds 10
+            }
+            if (-not $installed) { throw 'hxcpp 安装失败（hmm 与手动安装均失败）' }
+          }
+
+          # 官方 CI 同样这一步：先把 hxcpp 的构建工具编译出来
+          Push-Location .haxelib\hxcpp\git\tools\hxcpp
+          haxe compile.hxml
+          if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
+          Pop-Location
           Pop-Location
 
       - name: Compile (lime build windows)
