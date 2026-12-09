@@ -12,13 +12,23 @@ jobs:
       - name: Checkout overlay
         uses: actions/checkout@v4
 
-      - name: Clone host engine (V-Slice / NovaFlare)
+      - name: Enable long path support
         shell: pwsh
-        run: git clone --depth 1 https://github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine.git engine
+        run: |
+          Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -Type DWord -Force
+          git config --system core.longpaths true
+
+      # 一定要放在短路径下：hxcpp 生成的模板类文件名极长，
+      # 放在 D:\a\<repo>\<repo>\engine 会撞 MAX_PATH，报 C1083。
+      - name: Clone host engine into short path
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path C:\w | Out-Null
+          git clone --depth 1 https://github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine.git C:\w\engine
 
       - name: Apply CNE overlay
         shell: pwsh
-        run: ./tools/apply_overlay.ps1 -Engine "$PWD/engine"
+        run: ./tools/apply_overlay.ps1 -Engine "C:\w\engine"
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
@@ -30,14 +40,14 @@ jobs:
         run: |
           haxelib setup C:\haxelib
           haxelib git hmm https://github.com/NovaFlare-Engine-haxelib/hmm-3.1.0 70aca779a9d374a6e6b83c18715a3991a147ca37 --skip-dependencies --quiet
-          Push-Location engine
+          Push-Location C:\w\engine
           haxelib run hmm install
           Pop-Location
 
       - name: Native prerequisites
         shell: pwsh
         run: |
-          Push-Location engine
+          Push-Location C:\w\engine
           ./tools/setup-hxcpp-callback-handoff.ps1
           ./tools/setup-origin-editor-layouts.ps1 -AssetsRoot "$PWD/_build/origin-editor-build-assets"
           ./tools/setup-novaflare-render-dependencies.ps1 -Component GenerationalGC,ImmixReclaim,RenderThreadRepair,ImageCoordinates,Resolution
@@ -48,7 +58,7 @@ jobs:
       - name: Compile
         shell: pwsh
         run: |
-          Push-Location engine
+          Push-Location C:\w\engine
           haxelib run lime build windows "-DORIGIN_ASSETS_PATH=$PWD/_build/origin-editor-build-assets"
           if ($LASTEXITCODE -ne 0) { throw '编译失败' }
           Pop-Location
@@ -56,7 +66,7 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          Compress-Archive -Path engine/export/release/windows/bin/* -DestinationPath windows.zip
+          Compress-Archive -Path C:\w\engine\export\release\windows\bin\* -DestinationPath windows.zip
 
       - name: Upload artifact
         if: success()
