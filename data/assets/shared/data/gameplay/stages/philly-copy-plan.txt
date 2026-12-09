@@ -1,6 +1,0 @@
-images/stages/philly/sky  ->  assets/shared/gameplay/stages/<stageId>/sky
-images/stages/philly/city  ->  assets/shared/gameplay/stages/<stageId>/city
-images/stages/philly/win  ->  assets/shared/gameplay/stages/<stageId>/win
-images/stages/philly/behindTrain  ->  assets/shared/gameplay/stages/<stageId>/behindTrain
-images/stages/philly/train  ->  assets/shared/gameplay/stages/<stageId>/train
-images/stages/philly/street  ->  assets/shared/gameplay/stages/<stageId>/street

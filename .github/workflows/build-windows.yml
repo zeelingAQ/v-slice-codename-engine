@@ -1,5 +1,7 @@
 name: build-windows
 
+# 宿主引擎：FunkinCrew/Funkin（官方 V-Slice 源码）
+# 资源：FunkinCrew/funkin.assets（官方 assets 子模块，git submodule）
 on:
   workflow_dispatch:
   push:
@@ -8,8 +10,9 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 180
     steps:
-      - name: Checkout overlay
+      - name: Checkout overlay repo
         uses: actions/checkout@v4
 
       - name: Enable long path support
@@ -18,13 +21,24 @@ jobs:
           Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -Type DWord -Force
           git config --system core.longpaths true
 
-      # 一定要放在短路径下：hxcpp 生成的模板类文件名极长，
-      # 放在 D:\a\<repo>\<repo>\engine 会撞 MAX_PATH，报 C1083。
-      - name: Clone host engine into short path
+      # hxcpp 生成的模板类名很长，必须放短路径
+      - name: Clone FunkinCrew/Funkin (official source)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path C:\w | Out-Null
-          git clone --depth 1 https://github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine.git C:\w\engine
+          git clone --depth 1 https://github.com/FunkinCrew/Funkin.git C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw '克隆 Funkin 失败' }
+          Write-Host "HEAD: $(git -C C:\w\engine rev-parse --short HEAD)"
+
+      - name: Fetch official assets submodule
+        shell: pwsh
+        run: |
+          Push-Location C:\w\engine
+          git submodule update --init --depth 1 --recommend-shallow assets
+          if ($LASTEXITCODE -ne 0) { throw 'assets 子模块拉取失败' }
+          if (-not (Test-Path 'art')) { git submodule update --init --depth 1 --recommend-shallow art }
+          Pop-Location
+          Write-Host "assets 体积: $([math]::Round((Get-ChildItem -Recurse C:\w\engine\assets | Measure-Object -Property Length -Sum).Sum / 1MB, 1)) MB"
 
       - name: Apply CNE overlay
         shell: pwsh
@@ -39,34 +53,28 @@ jobs:
         shell: pwsh
         run: |
           haxelib setup C:\haxelib
-          haxelib git hmm https://github.com/NovaFlare-Engine-haxelib/hmm-3.1.0 70aca779a9d374a6e6b83c18715a3991a147ca37 --skip-dependencies --quiet
+          haxelib git hmm https://github.com/FunkinCrew/hmm --quiet
           Push-Location C:\w\engine
           haxelib run hmm install
+          if ($LASTEXITCODE -ne 0) { throw 'hmm install 失败' }
           Pop-Location
 
-      - name: Native prerequisites
+      - name: Compile (lime build windows)
         shell: pwsh
         run: |
           Push-Location C:\w\engine
-          ./tools/setup-hxcpp-callback-handoff.ps1
-          ./tools/setup-origin-editor-layouts.ps1 -AssetsRoot "$PWD/_build/origin-editor-build-assets"
-          ./tools/setup-novaflare-render-dependencies.ps1 -Component GenerationalGC,ImmixReclaim,RenderThreadRepair,ImageCoordinates,Resolution
-          haxelib run lime rebuild windows -64
-          if ($LASTEXITCODE -ne 0) { throw 'lime rebuild 失败' }
-          Pop-Location
-
-      - name: Compile
-        shell: pwsh
-        run: |
-          Push-Location C:\w\engine
-          haxelib run lime build windows "-DORIGIN_ASSETS_PATH=$PWD/_build/origin-editor-build-assets"
+          haxelib run lime build windows
           if ($LASTEXITCODE -ne 0) { throw '编译失败' }
           Pop-Location
 
       - name: Package
         shell: pwsh
         run: |
-          Compress-Archive -Path C:\w\engine\export\release\windows\bin\* -DestinationPath windows.zip
+          $bin = 'C:\w\engine\export\release\windows\bin'
+          if (-not (Test-Path $bin)) { throw "找不到产物目录 $bin" }
+          Get-ChildItem $bin | Select-Object Name, Length | Format-Table
+          Compress-Archive -Path "$bin\*" -DestinationPath windows.zip -CompressionLevel Optimal
+          Write-Host "包体积: $([math]::Round((Get-Item windows.zip).Length / 1MB, 1)) MB"
 
       - name: Upload artifact
         if: success()

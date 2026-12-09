@@ -1,19 +1,18 @@
---- a/source-originFunkin/funkin/modding/module/ModuleHandler.hx	2026-12-10 03:22:24.773086454 +0800
-+++ b/source-originFunkin/funkin/modding/module/ModuleHandler.hx	2026-12-10 03:22:24.865087090 +0800
-@@ -55,6 +55,18 @@
-         trace('   Failed to load module ${moduleCls}: $error');
+--- a/source/funkin/modding/module/ModuleHandler.hx
++++ b/source/funkin/modding/module/ModuleHandler.hx
+@@ -45,6 +45,17 @@
+         trace('   Failed to instantiate module: ${moduleCls}');
        }
      }
-+    // CNE 兼容层：编译期内置模块，不走 Polymod 脚本扫描。
++    // 内置 CNE 兼容模块：不依赖脚本加载，失败也不影响启动。
 +    try
 +    {
-+      var cneModule:Module = new funkin.cne.CneCompatModule();
-+      onModuleLoaded(cneModule, funkin.cne.CneCompatModule.MODULE_ID);
-+      trace('   Loaded built-in module: ${funkin.cne.CneCompatModule.MODULE_ID}');
++      var cneModule:funkin.modding.module.Module = new funkin.cne.CneCompatModule();
++      if (cneModule != null) addToModuleCache(cneModule);
 +    }
-+    catch (error:Dynamic)
++    catch (e:Dynamic)
 +    {
-+      trace('   Failed to load CNE compat module: $error');
++      trace('   [CNE] module registration failed: ' + Std.string(e));
 +    }
 +
      reorderModuleCache();

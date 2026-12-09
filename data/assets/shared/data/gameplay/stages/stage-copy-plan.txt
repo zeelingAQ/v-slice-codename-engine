@@ -1,3 +1,0 @@
-images/stages/default/stageback  ->  assets/shared/gameplay/stages/<stageId>/stageback
-images/stages/default/stagefront  ->  assets/shared/gameplay/stages/<stageId>/stagefront
-images/stages/default/stagecurtains  ->  assets/shared/gameplay/stages/<stageId>/stagecurtains
