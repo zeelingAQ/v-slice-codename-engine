@@ -18,7 +18,7 @@ Write-Host "[overlay] 引擎: $Engine"
 
 # 1) 补丁（4 个，全部对齐上游 source/funkin/... 路径）
 Get-ChildItem -LiteralPath (Join-Path $repo 'patches') -Filter *.patch | Sort-Object Name | ForEach-Object {
-  & git -C $Engine apply --whitespace=nowarn $_.FullName
+  & git -C $Engine apply --ignore-whitespace --whitespace=nowarn $_.FullName
   if ($LASTEXITCODE -ne 0) { throw "补丁打不上: $($_.Name)" }
   Write-Host "  [patch] $($_.Name)"
 }
