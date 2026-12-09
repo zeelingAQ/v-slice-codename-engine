@@ -1,0 +1,7 @@
+images/stages/mall/bgWalls  ->  assets/shared/gameplay/stages/<stageId>/bgWalls
+images/stages/mall/upperBop  ->  assets/shared/gameplay/stages/<stageId>/upperBop
+images/stages/mall/bgEscalator  ->  assets/shared/gameplay/stages/<stageId>/bgEscalator
+images/stages/mall/christmasTree  ->  assets/shared/gameplay/stages/<stageId>/christmasTree
+images/stages/mall/bottomBop  ->  assets/shared/gameplay/stages/<stageId>/bottomBop
+images/stages/mall/fgSnow  ->  assets/shared/gameplay/stages/<stageId>/fgSnow
+images/stages/mall/santa  ->  assets/shared/gameplay/stages/<stageId>/santa

@@ -1,0 +1,1 @@
+images/stages/spooky/halloween_bg  ->  assets/shared/gameplay/stages/<stageId>/halloween_bg

@@ -1,0 +1,16 @@
+images/stages/tank/tankSky  ->  assets/shared/gameplay/stages/<stageId>/tankSky
+images/stages/tank/tankClouds  ->  assets/shared/gameplay/stages/<stageId>/tankClouds
+images/stages/tank/tankMountains  ->  assets/shared/gameplay/stages/<stageId>/tankMountains
+images/stages/tank/tankBuildings  ->  assets/shared/gameplay/stages/<stageId>/tankBuildings
+images/stages/tank/tankRuins  ->  assets/shared/gameplay/stages/<stageId>/tankRuins
+images/stages/tank/smokeLeft  ->  assets/shared/gameplay/stages/<stageId>/smokeLeft
+images/stages/tank/smokeRight  ->  assets/shared/gameplay/stages/<stageId>/smokeRight
+images/stages/tank/tankWatchtower  ->  assets/shared/gameplay/stages/<stageId>/tankWatchtower
+images/stages/tank/tankRolling  ->  assets/shared/gameplay/stages/<stageId>/tankRolling
+images/stages/tank/tankGround  ->  assets/shared/gameplay/stages/<stageId>/tankGround
+images/stages/tank/tank0  ->  assets/shared/gameplay/stages/<stageId>/tank0
+images/stages/tank/tank1  ->  assets/shared/gameplay/stages/<stageId>/tank1
+images/stages/tank/tank2  ->  assets/shared/gameplay/stages/<stageId>/tank2
+images/stages/tank/tank4  ->  assets/shared/gameplay/stages/<stageId>/tank4
+images/stages/tank/tank5  ->  assets/shared/gameplay/stages/<stageId>/tank5
+images/stages/tank/tank3  ->  assets/shared/gameplay/stages/<stageId>/tank3

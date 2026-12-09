@@ -1,0 +1,3 @@
+images/stages/mall/evilBG  ->  assets/shared/gameplay/stages/<stageId>/evilBG
+images/stages/mall/evilTree  ->  assets/shared/gameplay/stages/<stageId>/evilTree
+images/stages/mall/evilSnow  ->  assets/shared/gameplay/stages/<stageId>/evilSnow

@@ -1,0 +1,7 @@
+images/stages/school/weebSky  ->  assets/shared/gameplay/stages/<stageId>/weebSky
+images/stages/school/weebSchool  ->  assets/shared/gameplay/stages/<stageId>/weebSchool
+images/stages/school/weebStreet  ->  assets/shared/gameplay/stages/<stageId>/weebStreet
+images/stages/school/weebTreesBack  ->  assets/shared/gameplay/stages/<stageId>/weebTreesBack
+images/stages/school/weebTrees  ->  assets/shared/gameplay/stages/<stageId>/weebTrees
+images/stages/school/petals  ->  assets/shared/gameplay/stages/<stageId>/petals
+images/stages/school/bgFreaks  ->  assets/shared/gameplay/stages/<stageId>/bgFreaks

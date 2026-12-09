@@ -1,0 +1,1 @@
+images/stages/school/animatedEvilSchool  ->  assets/shared/gameplay/stages/<stageId>/animatedEvilSchool

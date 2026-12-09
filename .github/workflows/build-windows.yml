@@ -1,0 +1,67 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout overlay
+        uses: actions/checkout@v4
+
+      - name: Clone host engine (V-Slice / NovaFlare)
+        shell: pwsh
+        run: git clone --depth 1 https://github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine.git engine
+
+      - name: Apply CNE overlay
+        shell: pwsh
+        run: ./tools/apply_overlay.ps1 -Engine "$PWD/engine"
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install libraries
+        shell: pwsh
+        run: |
+          haxelib setup C:\haxelib
+          haxelib git hmm https://github.com/NovaFlare-Engine-haxelib/hmm-3.1.0 70aca779a9d374a6e6b83c18715a3991a147ca37 --skip-dependencies --quiet
+          Push-Location engine
+          haxelib run hmm install
+          Pop-Location
+
+      - name: Native prerequisites
+        shell: pwsh
+        run: |
+          Push-Location engine
+          ./tools/setup-hxcpp-callback-handoff.ps1
+          ./tools/setup-origin-editor-layouts.ps1 -AssetsRoot "$PWD/_build/origin-editor-build-assets"
+          ./tools/setup-novaflare-render-dependencies.ps1 -Component GenerationalGC,ImmixReclaim,RenderThreadRepair,ImageCoordinates,Resolution
+          haxelib run lime rebuild windows -64
+          if ($LASTEXITCODE -ne 0) { throw 'lime rebuild 失败' }
+          Pop-Location
+
+      - name: Compile
+        shell: pwsh
+        run: |
+          Push-Location engine
+          haxelib run lime build windows "-DORIGIN_ASSETS_PATH=$PWD/_build/origin-editor-build-assets"
+          if ($LASTEXITCODE -ne 0) { throw '编译失败' }
+          Pop-Location
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path engine/export/release/windows/bin/* -DestinationPath windows.zip
+
+      - name: Upload artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windowsBuild
+          path: windows.zip
+          if-no-files-found: error

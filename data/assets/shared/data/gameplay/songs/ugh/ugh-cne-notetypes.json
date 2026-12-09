@@ -1,0 +1,9 @@
+{
+	"source": "CNE noteTypes",
+	"mapped": {
+		"noanim": "No Anim Note"
+	},
+	"unmapped": [
+		"Alt Anim Note"
+	]
+}
