@@ -88,7 +88,14 @@ def export_song(src_song_dir, out_root):
     events = []
     for d in diffs:
         chart = variants[d]
-        merged_notes[d] = chart.get("notes") or []
+        raw_notes = chart.get("notes")
+        if isinstance(raw_notes, dict):
+            # 单难度文件里 notes 已经按难度分键，取本难度那一份
+            arr = raw_notes.get(d)
+            if arr is None and raw_notes:
+                arr = next(iter(raw_notes.values()))
+            raw_notes = arr or []
+        merged_notes[d] = raw_notes
         speed = chart.get("scrollSpeed", 1.0)
         if isinstance(speed, dict):
             speed = speed.get("default", speed.get("normal", 1.0))
@@ -169,6 +176,11 @@ def main():
         for name in sorted(os.listdir(char_root)):
             if name.endswith(".json"):
                 data = load(os.path.join(char_root, name))
+                cid = name[:-5]
+                # 上游 assetPath 形如 "shared:characters/dad"；
+                # 图集放在 characters/<id>/<id>/ 的（animate atlas 那一批）用嵌套路径。
+                nested = os.path.join(media_root, "characters", cid, cid)
+                data["assetPath"] = f"shared:characters/{cid}/{cid}" if os.path.isdir(nested) else f"shared:characters/{cid}"
                 dump(os.path.join(dst, "preload/data/characters", name), data)
                 chars.append(name[:-5])
 
