@@ -8,7 +8,7 @@
 +   * 声明成字段是为了让 json2object 接受这些键，而不是把它们当成未知字段报错。
 +   */
 +  @:optional
-+  public var cne:Dynamic;
++  public var cne:Null<Dynamic> = null;
 +
 +  /**
     * @deprecated This value is no longer used but actually annotating it with @:deprecated
@@ -21,7 +21,7 @@
 +   * CNE 兼容：该道具在 CNE 舞台 XML 里的原始属性（资源目录、zoomFactor 等）。
 +   */
 +  @:optional
-+  var cne:Dynamic;
++  var cne:Null<Dynamic>;
 +
 +  /**
     * How much the prop scrolls relative to the camera. Used to create a parallax effect.
@@ -34,7 +34,7 @@
 +   * CNE 兼容：该角色在 CNE XML 里的原始属性（左上角坐标、字符间距、camxoffset 等）。
 +   */
 +  @:optional
-+  var cne:Dynamic;
++  var cne:Null<Dynamic>;
 +
 +  /**
     * The scale to render the character at.
@@ -50,7 +50,7 @@
 +   * 声明成字段是为了让 json2object 接受这些键，而不是把它们当成未知字段报错。
 +   */
 +  @:optional
-+  public var cne:Dynamic;
++  public var cne:Null<Dynamic> = null;
 +
 +  /**
     * The default time the character should sing for, in steps.
