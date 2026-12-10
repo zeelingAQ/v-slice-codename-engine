@@ -59,6 +59,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path C:\w\engine\.haxelib | Out-Null
           # 不用 hmm：haxelib 的 git 安装对 hxcpp 在 Windows 上稳定报 std@sys_remove_dir
           ./tools/install_deps.ps1 -Engine "C:\w\engine"
+          # lime 是 git 版本，不带编译好的原生辅助库 lime.ndll；
+          # 从官方 haxelib 版里取一份拷进去（上游 CI 的做法等价）
+          haxelib install lime 8.3.2 --quiet
+          $ndll = Get-ChildItem -Path C:\haxelib -Recurse -Filter 'lime.ndll' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $ndll) { throw '找不到 lime.ndll' }
+          $dst = 'C:\w\engine\.haxelib\lime\git\ndll\Windows64'
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          Copy-Item -Path (Join-Path $ndll.DirectoryName '*') -Destination $dst -Force -Recurse
+          Get-ChildItem $dst | Select-Object Name, Length
           Push-Location C:\w\engine
           Push-Location .haxelib\hxcpp\git\tools\hxcpp
           haxe compile.hxml
