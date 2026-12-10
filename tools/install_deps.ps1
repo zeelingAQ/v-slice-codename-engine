@@ -60,7 +60,7 @@ foreach ($d in $deps) {
 }
 
 # 全部落地后再注册 dev 路径
-foreach ($d in ($deps | Where-Object { $_.type -eq 'git' -and $_.name -ne 'lime' })) {
+foreach ($d in ($deps | Where-Object { $_.type -eq 'git' })) {
   $path = Join-Path $repoDir "$($d.name)\git"
   if ($d.dir) { $path = Join-Path $path $d.dir }
   if (-not (Test-Path -LiteralPath $path)) { continue }

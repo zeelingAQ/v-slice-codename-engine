@@ -56,21 +56,29 @@ jobs:
         shell: pwsh
         run: |
           haxelib setup C:\haxelib
-          # 不要建 C:\w\engine\.haxelib，否则 haxelib 会当作局部仓库，解析出各种空目录
           if (Test-Path C:\w\engine\.haxelib) { Remove-Item -Recurse -Force C:\w\engine\.haxelib }
           ./tools/install_deps.ps1 -Engine "C:\w\engine"
-
-          # lime 用官方 8.3.1 发布版（自带 ndll；Funkin 的 lime 分支没提交编译产物）
-          haxelib --global remove lime 8.3.2
-          haxelib --global install lime 8.3.1
-          haxelib --global set lime 8.3.1
-          haxelib --global path lime
-          if ($LASTEXITCODE -ne 0) { throw 'lime 未注册' }
 
           Push-Location C:\w\libs\hxcpp\git\tools\hxcpp
           haxe compile.hxml
           if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
           Pop-Location
+
+      # Funkin 的 lime 分支改了 C++ 原语，官方 haxelib 包里的 lime.ndll 对不上，
+      # 必须用分支源码自己编出 ndll（上游 CI 也是这么做的）
+      - name: Build lime native
+        shell: pwsh
+        run: |
+          $lime = 'C:\w\libs\lime\git'
+          git -C $lime submodule update --init --recursive --depth 1
+          if ($LASTEXITCODE -ne 0) { throw 'lime 子模块拉取失败' }
+
+          Push-Location C:\w\engine
+          haxelib --global run lime setup
+          haxelib --global run lime rebuild cpp -64
+          if ($LASTEXITCODE -ne 0) { throw 'lime 原生库编译失败' }
+          Pop-Location
+          Get-ChildItem "$lime\ndll\Windows64" | Select-Object Name, Length
 
       - name: Compile (lime build windows)
         shell: pwsh
