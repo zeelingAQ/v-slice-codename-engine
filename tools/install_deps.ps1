@@ -1,4 +1,5 @@
-# 按引擎目录下的 hmm.json 手动安装全部依赖，绕开 hmm/haxelib git 包装。
+# 按引擎目录下的 hmm.json 手动安装全部依赖到全局 haxelib 仓库（不建 .haxelib 局部仓库），
+# 绕开 hmm/haxelib git 在 Windows 上的 "std@sys_remove_dir" 问题。
 # 背景：haxelib 的 git 安装命令在 Windows 上对 hxcpp 会稳定报 "Error: std@sys_remove_dir"
 # （它对已存在的库目录做非递归删除），hmm 因此整体失败。这里改成自己 git clone + haxelib dev。
 param(
@@ -7,7 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$repoDir = Join-Path $Engine '.haxelib'
+$repoDir = 'C:\w\libs'
 New-Item -ItemType Directory -Force -Path $repoDir | Out-Null
 
 $deps = (Get-Content (Join-Path $Engine 'hmm.json') -Raw | ConvertFrom-Json).dependencies
@@ -28,7 +29,7 @@ foreach ($d in $deps) {
     $ok = $false
     for ($i = 1; $i -le $Retry; $i++) {
       Write-Host "[haxelib] $name $($d.version)  第 $i 次"
-      haxelib install $name $($d.version) --quiet
+      haxelib --global install $name $($d.version) --quiet
       if ($LASTEXITCODE -eq 0) { $ok = $true; break }
       Start-Sleep -Seconds 3
     }
@@ -64,13 +65,13 @@ foreach ($d in ($deps | Where-Object { $_.type -eq 'git' -and $_.name -ne 'lime'
   if ($d.dir) { $path = Join-Path $path $d.dir }
   if (-not (Test-Path -LiteralPath $path)) { continue }
   Push-Location $path
-  haxelib dev $d.name $path --quiet
+  haxelib --global dev $d.name $path --quiet
   if ($LASTEXITCODE -ne 0) { $failed += "$($d.name)(dev)" }
   Pop-Location
 }
 
 Write-Host "---- 依赖安装结果 ----"
-haxelib list
+haxelib --global list
 if ($failed.Count -gt 0) {
   throw ("依赖安装失败: " + ($failed -join ', '))
 }

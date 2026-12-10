@@ -56,25 +56,20 @@ jobs:
         shell: pwsh
         run: |
           haxelib setup C:\haxelib
-          New-Item -ItemType Directory -Force -Path C:\w\engine\.haxelib | Out-Null
-          # 不用 hmm：haxelib 的 git 安装对 hxcpp 在 Windows 上稳定报 std@sys_remove_dir
+          # 不要建 C:\w\engine\.haxelib，否则 haxelib 会当作局部仓库，解析出各种空目录
+          if (Test-Path C:\w\engine\.haxelib) { Remove-Item -Recurse -Force C:\w\engine\.haxelib }
           ./tools/install_deps.ps1 -Engine "C:\w\engine"
-          # lime 解包进工程本地仓库，并且必须在 C:\w\engine 里 set，才会写进本地仓库
-          $zip = 'C:\w\lime831.zip'
-          Invoke-WebRequest -Uri 'https://lib.haxe.org/p/lime/8.3.1/download/' -OutFile $zip -UseBasicParsing
-          $limeDir = 'C:\w\engine\.haxelib\lime\8,3,1'
-          New-Item -ItemType Directory -Force -Path $limeDir | Out-Null
-          Expand-Archive -Path $zip -DestinationPath $limeDir -Force
 
-          Push-Location C:\w\engine
-          haxelib set lime 8.3.1
-          haxelib path lime
-          if ($LASTEXITCODE -ne 0) { throw 'lime 未注册到本地仓库' }
-          if (-not (Test-Path '.haxelib\lime\8,3,1\ndll\Windows64\lime.ndll')) { throw 'lime.ndll 缺失' }
-          Push-Location .haxelib\hxcpp\git\tools\hxcpp
+          # lime 用官方 8.3.1 发布版（自带 ndll；Funkin 的 lime 分支没提交编译产物）
+          haxelib --global remove lime 8.3.2
+          haxelib --global install lime 8.3.1
+          haxelib --global set lime 8.3.1
+          haxelib --global path lime
+          if ($LASTEXITCODE -ne 0) { throw 'lime 未注册' }
+
+          Push-Location C:\w\libs\hxcpp\git\tools\hxcpp
           haxe compile.hxml
           if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
-          Pop-Location
           Pop-Location
 
       - name: Compile (lime build windows)
