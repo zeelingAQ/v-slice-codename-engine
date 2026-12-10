@@ -59,6 +59,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path C:\w\engine\.haxelib | Out-Null
           # 不用 hmm：haxelib 的 git 安装对 hxcpp 在 Windows 上稳定报 std@sys_remove_dir
           ./tools/install_deps.ps1 -Engine "C:\w\engine"
+          haxelib set lime 8.3.1
           haxelib list lime
           Push-Location C:\w\engine
           Push-Location .haxelib\hxcpp\git\tools\hxcpp
