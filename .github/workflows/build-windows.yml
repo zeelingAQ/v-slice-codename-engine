@@ -39,7 +39,12 @@ jobs:
           Push-Location C:\w\engine
           git -c core.autocrlf=false submodule update --init --depth 1 --recommend-shallow assets
           if ($LASTEXITCODE -ne 0) { throw 'assets 子模块拉取失败' }
-          if (-not (Test-Path 'art')) { git submodule update --init --depth 1 --recommend-shallow art }
+          # art 是私有子模块（无访问权），给个占位文件，project.hxp 只 copy art/readme.txt
+          git submodule update --init --depth 1 --recommend-shallow art 2>$null
+          if (-not (Test-Path 'art\readme.txt')) {
+            New-Item -ItemType Directory -Force -Path 'art' | Out-Null
+            Set-Content -Path 'art\readme.txt' -Value 'placeholder'
+          }
           Pop-Location
           Write-Host "assets 体积: $([math]::Round((Get-ChildItem -Recurse C:\w\engine\assets | Measure-Object -Property Length -Sum).Sum / 1MB, 1)) MB"
 
