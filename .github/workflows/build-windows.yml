@@ -59,17 +59,18 @@ jobs:
           New-Item -ItemType Directory -Force -Path C:\w\engine\.haxelib | Out-Null
           # 不用 hmm：haxelib 的 git 安装对 hxcpp 在 Windows 上稳定报 std@sys_remove_dir
           ./tools/install_deps.ps1 -Engine "C:\w\engine"
-          # lime 直接解包到本地仓库，避开 haxelib install 各种版本混乱
+          # lime 解包进工程本地仓库，并且必须在 C:\w\engine 里 set，才会写进本地仓库
           $zip = 'C:\w\lime831.zip'
           Invoke-WebRequest -Uri 'https://lib.haxe.org/p/lime/8.3.1/download/' -OutFile $zip -UseBasicParsing
           $limeDir = 'C:\w\engine\.haxelib\lime\8,3,1'
           New-Item -ItemType Directory -Force -Path $limeDir | Out-Null
           Expand-Archive -Path $zip -DestinationPath $limeDir -Force
-          Get-ChildItem $limeDir | Select-Object -First 6 Name
+
+          Push-Location C:\w\engine
           haxelib set lime 8.3.1
           haxelib path lime
-          if ($LASTEXITCODE -ne 0) { throw 'lime 未正确注册' }
-          Push-Location C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw 'lime 未注册到本地仓库' }
+          if (-not (Test-Path '.haxelib\lime\8,3,1\ndll\Windows64\lime.ndll')) { throw 'lime.ndll 缺失' }
           Push-Location .haxelib\hxcpp\git\tools\hxcpp
           haxe compile.hxml
           if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
