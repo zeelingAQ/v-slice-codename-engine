@@ -52,6 +52,12 @@ jobs:
         shell: pwsh
         run: ./tools/apply_overlay.ps1 -Engine "C:\w\engine"
 
+      - name: Post-overlay fixes (drop conflicting hxc, repair stage paths)
+        shell: pwsh
+        run: |
+          python tools/post_overlay.py C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw 'overlay 收尾修正失败' }
+
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
