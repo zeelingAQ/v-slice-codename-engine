@@ -17,14 +17,6 @@ $failed = @()
 
 foreach ($d in $deps) {
   $name = $d.name
-  # lime 用官方 haxelib 版：Funkin 的 lime 分支改了 C++ 原语（如 lime_bytes_write_file），
-  # 不带编译好的 ndll，haxelib 安装会直接崩在 "Primitive not found"。
-  if ($name -eq 'lime') {
-    Write-Host "[haxelib] lime 8.3.1（官方发布版，自带 ndll）"
-    haxelib install lime 8.3.1 --quiet
-    if ($LASTEXITCODE -ne 0) { $failed += 'lime(haxelib)' }
-    continue
-  }
   if ($d.type -eq 'haxelib') {
     $ok = $false
     for ($i = 1; $i -le $Retry; $i++) {
