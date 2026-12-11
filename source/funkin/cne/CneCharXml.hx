@@ -30,6 +30,14 @@ import openfl.utils.Assets;
  *   dance 原样保留：CNE 的 Character.dance() 也只在有 danceLeft+danceRight 时交替，
  *   否则只重播 idle，所以单条 dance 在两边都是死数据，不能自己造 danceLeft
  */
+// 一张 Sparrow 图集的帧名单 + 每帧「图片矩形签名」，用于识别重复填充帧
+// Haxe 的 typedef 只能放 module 级，类体内不合法。
+typedef SparrowFrames =
+{
+  names:Array<String>;
+  sigs:Array<String>;
+}
+
 class CneCharXml
 {
   static inline var DEFAULT_HOLD_TIME:Float = 4;
@@ -72,6 +80,37 @@ class CneCharXml
       return null;
     }
 
+    // V-Slice 里角色分两类：sparrow（按帧名前缀取帧）与 animateatlas（flxanimate 图集）。
+    // CNE 的 XML 没有这个概念，用 type="animateatlas" 显式声明；不写默认 sparrow。
+    var charType:Null<String> = attr(root, 'type');
+    var isAtlas:Bool = (charType == 'animateatlas');
+    var dataRenderType:CharacterRenderType = isAtlas ? CharacterRenderType.AnimateAtlas : CharacterRenderType.Sparrow;
+    var dataAnimType:String = isAtlas ? 'symbol' : 'framelabel';
+
+    // flxanimate 走 Paths.getLibrary()，assetPath 不带 "库:路径" 时会被当成 preload，
+    // 解析成 assets/images/...（引擎内置），mod 的 shared/images 永远找不到，图集静默不加载。
+    // 这里只给 atlas 补 shared 前缀，sparrow 仍走 Paths.image 的 null 库回退，不受影响。
+    if (isAtlas && assetPath.indexOf(':') < 0) assetPath = 'shared:' + assetPath;
+
+    // 两套偏移体系：
+    //   cne（默认）  character 级 x/y 按 CNE 的方向取负（见下面 offsets），每条 anim 的 x/y 原样；
+    //   vslice       x/y 弃用，改用 vx/vy（V-Slice 的 offsets），anim 偏移一律归零。
+    // 同一份 XML 两套数都写，改 offsetMode 就能换，不用重打资源。
+    var offsetMode:Null<String> = attr(root, 'offsetMode');
+    var flipOffsets:Bool = attr(root, 'flipOffsets') == 'true';
+    var vsliceMode:Bool = (offsetMode == 'vslice');
+    var vsliceX:Float = num(root, 'vx', 0);
+    var vsliceY:Float = num(root, 'vy', 0);
+
+    // CNE 的 isFlippedOffsets()（Character.hx:236）在「运行时角色类型 != XML isPlayer」时把 x 偏移翻正。
+    // CharacterData 层拿不到运行时 characterType，所以这里按 XML 的 isPlayer 走默认（-x），
+    // 换位/镜像场景用 flipOffsets="true" 手动翻。
+
+    // CNE 的 Sparrow 图集常把同一张图重复填满整段：bf 的 "BF NOTE RIGHT0015..0061" 坐标与 0014
+    // 一模一样，照前缀全取会把 15 帧的动作播成 62 帧，看上去像卡在某个表情上（miss 脸的错觉）。
+    // 这里按图集 XML 的真实内容去掉「连续同图」的重复帧，只用去重后的索引。
+    var sparrowFrames:Null<SparrowFrames> = isAtlas ? null : loadSparrowFrames(assetPath);
+
     var anims:Array<AnimationData> = [];
     for (node in root.elements())
     {
@@ -91,13 +130,13 @@ class CneCharXml
         name: animName,
         prefix: prefix,
         assetPath: null,
-        offsets: [num(node, 'x', 0), num(node, 'y', 0)],
+        offsets: vsliceMode ? [0.0, 0.0] : [num(node, 'x', 0), num(node, 'y', 0)],
         looped: loops,
         flipX: attr(node, 'flipX') == 'true',
         flipY: attr(node, 'flipY') == 'true',
         frameRate: intAttr(node, 'fps', 24),
-        frameIndices: null,
-        animType: 'framelabel',
+        frameIndices: parseIndices(attr(node, 'indices')) ?? ((sparrowFrames != null) ? lookupFrameIndices(sparrowFrames, prefix) : null),
+        animType: dataAnimType,
         renderType: '',
         atlasSettings: null
       });
@@ -117,9 +156,13 @@ class CneCharXml
 
     var startingAnimation:String = 'idle';
     var hasIdle:Bool = false;
+    var hasDanceRight:Bool = false;
     for (a in anims)
+    {
       if (a.name == 'idle') hasIdle = true;
-    if (!hasIdle) startingAnimation = anims[0].name;
+      if (a.name == 'danceRight') hasDanceRight = true;
+    }
+    if (!hasIdle) startingAnimation = hasDanceRight ? 'danceRight' : anims[0].name;
 
     var icon:Null<String> = attr(root, 'icon');
     if (icon == null || icon.length == 0) icon = (sprite != null) ? sprite : id;
@@ -130,10 +173,26 @@ class CneCharXml
     var holdTime:Float = num(root, 'holdTime', DEFAULT_HOLD_TIME);
     var interval:Float = num(root, 'interval', DEFAULT_INTERVAL);
 
+    // centercam="false"：CNE 用角色左上角当相机焦点（Character.hx:316 getPosition()），
+    // V-Slice 固定用 charCenter（BaseCharacter.hx:355），两者差半个角色尺寸。
+    // atlas 的尺寸能直接从 Animation.json 的 MD.W/H 拿到，这里静态补偿到 cameraOffsets 上。
+    var camOffsetX:Float = num(root, 'camx', 0);
+    var camOffsetY:Float = num(root, 'camy', 0);
+    var centeredCam:Bool = attr(root, 'centercam') != 'false';
+    if (!centeredCam && isAtlas)
+    {
+      var atlasSize:Null<Array<Float>> = loadAtlasSize(stripLib(assetPath));
+      if (atlasSize != null)
+      {
+        camOffsetX -= atlasSize[0] * 0.5;
+        camOffsetY -= atlasSize[1] * 0.5;
+      }
+    }
+
     var data:CharacterData = {
       version: CharacterDataParser.CHARACTER_DATA_VERSION,
       name: id,
-      renderType: CharacterRenderType.Sparrow,
+      renderType: dataRenderType,
       assetPath: assetPath,
       scale: scale,
       healthIcon: {
@@ -145,8 +204,12 @@ class CneCharXml
         offsets: null
       },
       death: null,
-      offsets: [num(root, 'x', 0), num(root, 'y', 0)],
-      cameraOffsets: [num(root, 'camx', 0), num(root, 'camy', 0)],
+      // CNE 的 globalOffset 是写进 flixel sprite.offset 的，而且 y 取了负号：
+      //   Character.hx:310  offset.set(playerFlip ? globalOffset.x : -globalOffset.x, -globalOffset.y)
+      // 所以 XML 里 bf 的 y="350" 在 CNE 是「视觉上移 350」，直接当 V-Slice 的 offsets 会变成下移 350。
+      // 这里按 CNE 的方向换算：offsets = [-x, -y]。
+      offsets: vsliceMode ? [vsliceX, vsliceY] : [(flipOffsets ? num(root, 'x', 0) : -num(root, 'x', 0)), -num(root, 'y', 0)],
+      cameraOffsets: [camOffsetX, camOffsetY],
       isPixel: pixel,
       danceEvery: interval / STEPS_PER_BEAT,
       singTime: holdTime,
@@ -182,5 +245,137 @@ class CneCharXml
     if (v == null) return def;
     var i:Null<Int> = Std.parseInt(v);
     return i == null ? def : i;
+  }
+
+  static function loadSparrowFrames(assetPath:Null<String>):Null<SparrowFrames>
+  {
+    if (assetPath == null) return null;
+    var raw:Null<String> = null;
+    try
+    {
+      raw = Assets.getText(Paths.file('images/$assetPath.xml', TEXT));
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+    if (raw == null) return null;
+
+    try
+    {
+      var atlasRoot:Xml = Xml.parse(raw).firstElement();
+      if (atlasRoot == null) return null;
+
+      var names:Array<String> = [];
+      var sigs:Array<String> = [];
+      for (sub in atlasRoot.elements())
+      {
+        if (sub.nodeName != 'SubTexture') continue;
+        names.push(sub.get('name') ?? '');
+        sigs.push('${sub.get('x')},${sub.get('y')},${sub.get('width')},${sub.get('height')}');
+      }
+      if (names.length == 0) return null;
+      return {names: names, sigs: sigs};
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+  }
+
+  // 按 prefix+数字 取帧索引，再把「和上一帧同一张图」的连续重复帧压掉；
+  // 没有重复（或压根取不到）就返回 null，交回原来的 prefix 行为。
+  static function lookupFrameIndices(f:Null<SparrowFrames>, prefix:String):Null<Array<Int>>
+  {
+    if (f == null || f.names == null) return null;
+
+    var picked:Array<Int> = [];
+    for (i in 0...f.names.length)
+    {
+      var n:Null<String> = f.names[i];
+      if (n == null || !n.startsWith(prefix)) continue;
+      if (Std.parseInt(n.substr(prefix.length)) == null) continue;
+      picked.push(i);
+    }
+    if (picked.length == 0) return null;
+
+    // 注意：FlxAnimationController.addByIndices 的 Indices 是「prefix 匹配结果里的下标」，
+    // 不是整张图集的全局帧号，所以这里输出的是 picked 数组内的位置。
+    var out:Array<Int> = [];
+    var last:String = '';
+    var first:Bool = true;
+    for (k in 0...picked.length)
+    {
+      var sig:String = f.sigs[picked[k]];
+      if (first || sig != last)
+      {
+        out.push(k);
+        last = sig;
+        first = false;
+      }
+    }
+    return out.length == picked.length ? null : out;
+  }
+
+  static inline function stripLib(path:Null<String>):Null<String>
+  {
+    if (path == null) return null;
+    return Paths.stripLibrary(path);
+  }
+
+  // atlas 的舞台尺寸（Animation.json 里的 MD.W/H），用于 centercam=false 的相机补偿
+  static function loadAtlasSize(assetPath:Null<String>):Null<Array<Float>>
+  {
+    if (assetPath == null) return null;
+    var raw:Null<String> = null;
+    try
+    {
+      raw = Assets.getText(Paths.file('images/$assetPath/Animation.json', TEXT));
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+    if (raw == null) return null;
+
+    try
+    {
+      var parsed:Dynamic = haxe.Json.parse(raw);
+      var md:Dynamic = parsed.MD;
+      if (md == null || md.W == null || md.H == null) return null;
+      return [md.W, md.H];
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+  }
+
+  // CNE 的 indices="0..14" / "0,2,4" 帧区间 → V-Slice 的 frameIndices（atlas 图集按 symbol 取帧区间）
+  static function parseIndices(v:Null<String>):Null<Array<Int>>
+  {
+    if (v == null) return null;
+    var out:Array<Int> = [];
+    for (part in v.split(','))
+    {
+      var p:String = StringTools.trim(part);
+      if (p.length == 0) continue;
+      var dots:Int = p.indexOf('..');
+      if (dots >= 0)
+      {
+        var a:Null<Int> = Std.parseInt(p.substr(0, dots));
+        var b:Null<Int> = Std.parseInt(p.substr(dots + 2));
+        if (a == null || b == null) continue;
+        var lo:Int = cast ((a < b) ? a : b);
+        var hi:Int = cast ((a < b) ? b : a);
+        for (i in lo...(hi + 1)) out.push(i);
+      }
+      else
+      {
+        var n:Null<Int> = Std.parseInt(p);
+        if (n != null) out.push(n);
+      }
+    }
+    return out.length == 0 ? null : out;
   }
 }
