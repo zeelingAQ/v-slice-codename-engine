@@ -1,5 +1,7 @@
 package funkin.menus.ui;
 
+import funkin.backend.utils.XmlAttrs;
+
 import flixel.util.typeLimit.OneOfTwo;
 import haxe.ds.Vector;
 import funkin.menus.ui.effects.RegionEffect;
@@ -129,7 +131,6 @@ enum abstract AdvanceMode(ByteUInt) from ByteUInt to ByteUInt {
 class Alphabet extends FlxSprite {
 	// [mig] 以下三个字段在 CNE 里来自 cne-flixel 的 FlxSprite 扩展，FunkinCrew 的 flixel 没有
 	var frameOffset:FlxPoint = FlxPoint.get(0, 0);
-	var frameOffsetAngle:Float = 0;
 	var forceIsOnScreen:Bool = false;
 
 	public var effects:Array<RegionEffect> = [];
@@ -809,7 +810,7 @@ class Alphabet extends FlxSprite {
 		xml.set("colorMode", ["tint", "offsets", "none"][colorMode]);
 		xml.set("antialiasing", antialiasing ? "true" : "false");
 
-		xml.attributeOrder = alphabetProperties;
+		XmlAttrs.setOrder(xml, alphabetProperties);
 
 		for (sheet in sheets) {
 			var sheetNode = Xml.createElement("spritesheet");
@@ -837,7 +838,7 @@ class Alphabet extends FlxSprite {
 			if (compon.angle != 0.0)
 				node.set("angle", Std.string(compon.angle));
 
-			node.attributeOrder = componentProperties;
+			XmlAttrs.setOrder(node, componentProperties);
 			xml.addChild(node);
 		}
 
@@ -887,10 +888,10 @@ class Alphabet extends FlxSprite {
 					}
 				}
 
-				cNode.attributeOrder = componentProperties;
+				XmlAttrs.setOrder(cNode, componentProperties);
 			}
 
-			node.attributeOrder = componentProperties;
+			XmlAttrs.setOrder(node, componentProperties);
 			xml.addChild(node);
 		}
 
