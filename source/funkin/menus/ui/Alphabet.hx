@@ -129,6 +129,10 @@ enum abstract AdvanceMode(ByteUInt) from ByteUInt to ByteUInt {
 @:allow(funkin.editors.alphabet.AlphabetEditor)
 @:allow(funkin.editors.alphabet.AlphabetMainDataScreen)
 class Alphabet extends FlxSprite {
+
+	/** [兼容层] CNE 的绘制层（无则走官方路径）**/
+	public var layer:Dynamic = null;
+	public var shaderEnabled:Bool = true;
 	// [mig] 以下三个字段在 CNE 里来自 cne-flixel 的 FlxSprite 扩展，FunkinCrew 的 flixel 没有
 	var frameOffset:FlxPoint = FlxPoint.get(0, 0);
 	var forceIsOnScreen:Bool = false;
@@ -412,7 +416,7 @@ class Alphabet extends FlxSprite {
 		if (layer != null)
 			layer.drawPixels(this, camera, _frame, framePixels, _matrix, colorTransform, blend, antialiasing, shaderEnabled ? shader : null);
 		else
-			camera.drawPixels(_frame, framePixels, _matrix, colorTransform, blend, antialiasing, shaderEnabled ? shader : null);
+			camera.drawPixels(_frame, framePixels, _matrix, colorTransform, blend, antialiasing, shader);
 	}
 
 	override function updateHitbox():Void {
