@@ -128,7 +128,8 @@ enum abstract AdvanceMode(ByteUInt) from ByteUInt to ByteUInt {
 @:allow(funkin.editors.alphabet.AlphabetMainDataScreen)
 class Alphabet extends FlxSprite {
 	// [mig] 以下三个字段在 CNE 里来自 cne-flixel 的 FlxSprite 扩展，FunkinCrew 的 flixel 没有
-	// [兼容层] frameOffset / frameOffsetAngle 现在由 flixel 的 FlxSprite 基类提供
+	var frameOffset:FlxPoint = FlxPoint.get(0, 0);
+	var frameOffsetAngle:Float = 0;
 	var forceIsOnScreen:Bool = false;
 
 	public var effects:Array<RegionEffect> = [];
