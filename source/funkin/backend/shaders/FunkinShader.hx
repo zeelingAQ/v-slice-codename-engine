@@ -16,7 +16,10 @@ import openfl.display3D._internal.GLProgram;
 import openfl.display3D._internal.GLShader;
 import openfl.display3D.Program3D;
 import openfl.utils._internal.Log;
+// [mig] cne-openfl 私有类型，仅在 CNE 着色器汇编路径使用
+#if CNE_SHADERS
 import openfl.utils.GLSLSourceAssembler;
+#end
 
 import flixel.addons.display.FlxRuntimeShader;
 import flixel.graphics.tile.FlxGraphicsShader;
@@ -186,7 +189,12 @@ class FunkinShader extends FlxRuntimeShader implements IHScriptCustomBehaviour {
 	}
 
 	override function __createAssembler():Void {
+		// [mig] 原用 FunkinShaderSourceAssembler（基于 cne-flixel 的 FlxShaderSourceAssembler）
+		#if CNE_SHADERS
 		__glSourceAssembler = new FunkinShaderSourceAssembler(this);
+		#else
+		super.__createAssembler();
+		#end
 	}
 
 	override function __getParameterDefault(assign:Null<String>, type:ShaderParameterType, isSampler:Bool):Dynamic {
@@ -259,6 +267,7 @@ class FunkinShader extends FlxRuntimeShader implements IHScriptCustomBehaviour {
 	#end
 }
 
+#if CNE_SHADERS
 class FunkinShaderSourceAssembler extends FlxRuntimeShader.FlxShaderSourceAssembler {
 	final funkinParent:FunkinShader;
 
@@ -343,4 +352,5 @@ if(openfl_HasColorTransform) {
 
 gl_Position = openfl_Matrix * openfl_Position;";
 }
+#end
 #end

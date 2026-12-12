@@ -260,9 +260,10 @@ class Note extends FlxSprite
 
 			if (__noteAngle != __lastAngle) {
 				__lastAngle = __noteAngle;
-				final result = FlxMath.fastSinCos((__noteAngle + 90) * FlxAngle.TO_RAD);
-				__lastAngleSin = result.sin;
-				__lastAngleCos = result.cos;
+				// [mig] FlxMath.fastSinCos 是 cne-flixel 私有扩展，统一库没有；用标准三角函数
+				final rad = (__noteAngle + 90) * FlxAngle.TO_RAD;
+				__lastAngleSin = Math.sin(rad);
+				__lastAngleCos = Math.cos(rad);
 			}
 
 			if (__strum.width != __lastStrumW || __strum.height != __lastStrumH) {

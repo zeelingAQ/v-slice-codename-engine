@@ -1,4 +1,5 @@
 package funkin.menus;
+import funkin.menus.ui.Alphabet;
 
 import flixel.sound.FlxSoundData;
 import flixel.sound.FlxSound;

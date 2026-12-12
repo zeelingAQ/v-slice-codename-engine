@@ -160,7 +160,7 @@ final class CrashHandler {
 		}
 	}
 
-	static function silencePlayState(play:PlayState) {
+	static function silencePlayState(play:Dynamic) { // [mig] 原为 PlayState（游戏组），A/B 批用 Dynamic
 		silence(play.scripts);
 		if (play.strumLines != null) {
 			for (line in play.strumLines.members) {

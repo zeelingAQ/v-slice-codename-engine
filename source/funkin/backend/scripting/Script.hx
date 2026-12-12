@@ -296,12 +296,18 @@ class Script extends FlxBasic implements IFlxDestroyable
 		return switch (Path.extension(path).toLowerCase())
 		{
 			case "hx" | "hscript" | "hsc" | "hxs":
-				new HScript(path).loadFromString(code);
+				var h = new HScript(path);
+				h.loadFromString(code);
+				return h;
 			case "lua":
 				Logs.error("Lua is not supported in this engine. Use HScript instead.");
-				new DummyScript(path).loadFromString(code);
+				var obj = new DummyScript(path);
+				obj.loadFromString(code);
+				return obj;
 			default:
-				new DummyScript(path).loadFromString(code);
+				var obj = new DummyScript(path);
+				obj.loadFromString(code);
+				return obj;
 		}
 	}
 
