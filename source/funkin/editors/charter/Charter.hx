@@ -651,7 +651,7 @@ class Charter extends UIState {
 			vocals.alive = vocals.exists = true;
 		}
 
-		vocals.muted = !PlayState.SONG.meta.needsVoices;
+		vocals.volume = PlayState.SONG.meta.needsVoices ? 1 : 0; // [兼容层] 统一库的 FlxSound 无 muted 字段，用 volume 等价静音
 		vocals.group = FlxG.sound.defaultMusicGroup;
 
 		gridBackdrops.createGrids(PlayState.SONG.strumLines.length);
