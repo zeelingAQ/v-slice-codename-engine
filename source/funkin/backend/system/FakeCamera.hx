@@ -50,6 +50,6 @@ class FakeCallCamera extends FakeCamera {
 	}
 
 	override function drawPixels(?frame:FlxFrame, ?pixels:BitmapData, matrix:FlxMatrix, ?transform:ColorTransform, ?blend:BlendMode, ?smoothing:Bool = false, ?shader:FlxShader) {
-		if (!ignoreDraws) onDraw(frame, pixels, matrix, transform, blend, smoothing, shader, wrapMode, depthCompareMode);
+		if (!ignoreDraws) onDraw(frame, pixels, matrix, transform, blend, smoothing, shader);
 	}
 }
