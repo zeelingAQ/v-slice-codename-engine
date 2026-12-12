@@ -534,7 +534,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 				s.cpu = b;
 		return cpu = b;
 	}
-	private inline function set_animSuffix(str:String):String {
+	inline function set_animSuffix(str:String):String {
 		for(s in members)
 			if (s != null)
 				s.animSuffix = str;
