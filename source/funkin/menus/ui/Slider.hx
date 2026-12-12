@@ -9,6 +9,11 @@ import flixel.math.FlxRect;
 import flixel.util.FlxDestroyUtil;
 
 class Slider extends FlxSprite {
+
+	/** [兼容层] CNE 的绘制层（无则走官方路径）**/
+	public var layer:Dynamic = null;
+	public var shaderEnabled:Bool = true;
+	public var frameOffset(default, null):FlxPoint = FlxPoint.get();
 	public var playSound:Bool = true;
 	public var selected:Bool = false;
 	public var value:Float;
@@ -112,11 +117,11 @@ class Slider extends FlxSprite {
 			var cos = Math.cos(angleOff), sin = Math.sin(angleOff);
 
 			_matrix.rotateWithTrig(cos, -sin);
-			_matrix.translate(-frameOffset.x + x, -frameOffset.y + y);
+			{ var fx:Float = frameOffset.x == null ? 0 : frameOffset.x; var fy:Float = frameOffset.y == null ? 0 : frameOffset.y; _matrix.translate(-fx + x, -fy + y); }
 			_matrix.rotateWithTrig(cos, sin);
 		}
 		else
-			_matrix.translate(-frameOffset.x + x, -frameOffset.y + y);
+			{ var fx:Float = frameOffset.x == null ? 0 : frameOffset.x; var fy:Float = frameOffset.y == null ? 0 : frameOffset.y; _matrix.translate(-fx + x, -fy + y); }
 
 		_matrix.scale(scale.x, scale.y);
 
@@ -141,7 +146,7 @@ class Slider extends FlxSprite {
 		if (layer != null)
 			layer.drawPixels(this, camera, frame, frame.parent.bitmap, _matrix, colorTransform, blend, antialiasing, shaderEnabled ? shader : null);
 		else
-			camera.drawPixels(frame, frame.parent.bitmap, _matrix, colorTransform, blend, antialiasing, shaderEnabled ? shader : null);
+			camera.drawPixels(frame, frame.parent.bitmap, _matrix, colorTransform, blend, antialiasing, shader);
 	}
 
 	function drawCorner(camera:FlxCamera, x:Float, flip:Bool):Float {
