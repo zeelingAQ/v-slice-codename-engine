@@ -32,7 +32,7 @@ import flixel.graphics.frames.FlxFramesCollection;
 
 using StringTools;
 
-class Character extends FunkinSprite implements IBeatReceiver implements IOffsetCompatible implements IPrePostDraw {
+class Character extends FunkinSprite implements IBeatReceiver implements IPrePostDraw {
 	public var isPlayer:Bool = false;
 	public var curCharacter:String = Flags.DEFAULT_CHARACTER;
 	public var sprite:String = Flags.DEFAULT_CHARACTER;
