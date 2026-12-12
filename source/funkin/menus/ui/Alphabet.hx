@@ -127,6 +127,11 @@ enum abstract AdvanceMode(ByteUInt) from ByteUInt to ByteUInt {
 @:allow(funkin.editors.alphabet.AlphabetEditor)
 @:allow(funkin.editors.alphabet.AlphabetMainDataScreen)
 class Alphabet extends FlxSprite {
+	// [mig] 以下三个字段在 CNE 里来自 cne-flixel 的 FlxSprite 扩展，FunkinCrew 的 flixel 没有
+	var frameOffset:FlxPoint = FlxPoint.get(0, 0);
+	var frameOffsetAngle:Float = 0;
+	var forceIsOnScreen:Bool = false;
+
 	public var effects:Array<RegionEffect> = [];
 	var __renderData:AlphabetRenderData;
 	var __component:AlphabetComponent;
@@ -335,8 +340,8 @@ class Alphabet extends FlxSprite {
 				else
 					colorMode.setColorTransform(colorTransform, __renderData.red, __renderData.green, __renderData.blue, __renderData.alpha);
 
-				if (isGraphicsShader)
-					shader.setCamSize(_frame.frame.x, _frame.frame.y, _frame.frame.width, _frame.frame.height);
+				// [mig] shader.setCamSize 是 cne-flixel 的 FlxShader 扩展，统一库没有；此处跳过
+				if (false && isGraphicsShader) {}
 				drawLetter(camera);
 
 				frameOffset.y -= offsetY;
@@ -355,7 +360,7 @@ class Alphabet extends FlxSprite {
 		// i can't just store all the bitmaps in the component since it's also responsable for flips and colors.
 		if (FlxG.renderBlit)
 			updateFramePixels();
-		_frame.prepareMatrix(_matrix, ANGLE_0, checkFlipX() != camera.flipX, checkFlipY() != camera.flipY);
+		_frame.prepareMatrix(_matrix, ANGLE_0, checkFlipX(), checkFlipY()); // [mig] 去 camera.flipX/flipY（统一库无此字段）
 
 		_matrix.translate(_frame.frame.width * -0.5, _frame.frame.height * -0.5);
 		if (__useDrawScale)
