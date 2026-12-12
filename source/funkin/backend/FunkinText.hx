@@ -78,17 +78,17 @@ class FunkinText extends FlxText
 		_frame.prepareMatrix(_matrix, ANGLE_0, checkFlipX(), checkFlipY());
 		_matrix.translate(-origin.x - _graphicOffset.x, -origin.y - _graphicOffset.y);
 
-		if (frameOffsetAngle != null && frameOffsetAngle != angle)
+		if (frameOffsetAngle != angle)
 		{
 			var angleOff = (frameOffsetAngle - angle) * FlxAngle.TO_RAD;
 			var cos = Math.cos(angleOff), sin = Math.sin(angleOff);
 			// cos doesnt need to be negated
 			_matrix.rotateWithTrig(cos, -sin);
-			{ var fx:Float = frameOffset.x == null ? 0 : frameOffset.x; var fy:Float = frameOffset.y == null ? 0 : frameOffset.y; _matrix.translate(-fx, -fy); }
+			{ var fx:Float = frameOffset.x; var fy:Float = frameOffset.y; _matrix.translate(-fx, -fy); }
 			_matrix.rotateWithTrig(cos, sin);
 		}
 		else
-			{ var fx:Float = frameOffset.x == null ? 0 : frameOffset.x; var fy:Float = frameOffset.y == null ? 0 : frameOffset.y; _matrix.translate(-fx, -fy); }
+			{ var fx:Float = frameOffset.x; var fy:Float = frameOffset.y; _matrix.translate(-fx, -fy); }
 
 		_matrix.scale(scale.x, scale.y);
 

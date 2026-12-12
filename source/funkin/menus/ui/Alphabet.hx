@@ -377,7 +377,7 @@ class Alphabet extends FlxSprite {
 
 		_matrix.translate(-origin.x, -origin.y);
 
-		if (frameOffsetAngle != null && frameOffsetAngle != angle)
+		if (frameOffsetAngle != angle)
 		{
 			var angleOff = (frameOffsetAngle - angle) * FlxAngle.TO_RAD;
 			var cos = Math.cos(angleOff);

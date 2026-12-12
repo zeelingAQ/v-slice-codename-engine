@@ -112,16 +112,16 @@ class Slider extends FlxSprite {
 	inline function prepareDrawMatrix(camera:FlxCamera, x:Float, y:Float) {
 		_matrix.translate(-origin.x, -origin.y);
 
-		if (frameOffsetAngle != null && frameOffsetAngle != angle) {
+		if (frameOffsetAngle != angle) {
 			var angleOff = (frameOffsetAngle - angle) * FlxAngle.TO_RAD;
 			var cos = Math.cos(angleOff), sin = Math.sin(angleOff);
 
 			_matrix.rotateWithTrig(cos, -sin);
-			{ var fx:Float = frameOffset.x == null ? 0 : frameOffset.x; var fy:Float = frameOffset.y == null ? 0 : frameOffset.y; _matrix.translate(-fx + x, -fy + y); }
+			{ var fx:Float = frameOffset.x; var fy:Float = frameOffset.y; _matrix.translate(-fx + x, -fy + y); }
 			_matrix.rotateWithTrig(cos, sin);
 		}
 		else
-			{ var fx:Float = frameOffset.x == null ? 0 : frameOffset.x; var fy:Float = frameOffset.y == null ? 0 : frameOffset.y; _matrix.translate(-fx + x, -fy + y); }
+			{ var fx:Float = frameOffset.x; var fy:Float = frameOffset.y; _matrix.translate(-fx + x, -fy + y); }
 
 		_matrix.scale(scale.x, scale.y);
 
