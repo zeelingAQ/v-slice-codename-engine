@@ -1,11 +1,8 @@
 diff --git a/project.hxp b/project.hxp
 --- a/project.hxp
 +++ b/project.hxp
-@@ -999,1 +999,7 @@
-+    // [0020] 双系统入口已就位（CneEntry.hx / LoadingState 分派），但 CNE_GAME 暂不打开：
-+    // CNE 的 363 个类是按 CNE 自家 fork 的 flixel/lime/openfl 写的，在 FunkinCrew 的库上
-+    // 实测 315 处 API 缺失（FlxSoundData.channels、FlxCamera.flipY、AssetLibrary.tag、
-+    // FlxSprite.makeSolid、FlxSound.prepare 等 40+ 个），属于音频/相机/资源层结构性差异。
-+    // 打开前必须先做 API 兼容层，否则整条管线编不过。
-+    // setHaxedef("CNE_GAME", "1");
+@@ -999,1 +999,4 @@
++    // [0020] 双系统：把 CNE 游戏组编进构建（CNE_GAME），并打开 CNE 自己的 REGION 分支标记。
++    setHaxedef("CNE_GAME", "1");
++    setHaxedef("REGION", "1");
      setHaxedef("funkin", VERSION);
