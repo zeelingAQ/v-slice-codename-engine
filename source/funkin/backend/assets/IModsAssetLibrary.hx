@@ -6,7 +6,7 @@ interface IModsAssetLibrary {
 	public var libName:String;
 	public var basePath:String;
 
-	#if MOD_SUPPORT
+	#if sys
 	public var _parsedAsset:String;
 
 	private function getAssetPath():String;

@@ -117,7 +117,7 @@ class FunkinShader extends FlxRuntimeShader implements IHScriptCustomBehaviour
 		return val;
 	}
 
-	public function thisHasField(v:String):Bool
+	override public function thisHasField(v:String):Bool
 		return Reflect.hasField(this, v);
 
 	public function registerParameter(name:String, type:String, isUniform:Bool):Void {}

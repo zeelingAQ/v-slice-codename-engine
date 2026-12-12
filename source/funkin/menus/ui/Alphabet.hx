@@ -135,7 +135,6 @@ class Alphabet extends FlxSprite {
 	public var shaderEnabled:Bool = true;
 	// [mig] 以下三个字段在 CNE 里来自 cne-flixel 的 FlxSprite 扩展，FunkinCrew 的 flixel 没有
 	var frameOffset:FlxPoint = FlxPoint.get(0, 0);
-	var forceIsOnScreen:Bool = false;
 
 	public var effects:Array<RegionEffect> = [];
 	var __renderData:AlphabetRenderData;

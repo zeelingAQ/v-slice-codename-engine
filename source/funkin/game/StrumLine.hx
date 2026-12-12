@@ -369,7 +369,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 
 			for (c in characters)
 				if (c.lastAnimContext != DANCE)
-					c.__lockAnimThisFrame = true;
+					@:privateAccess c.__lockAnimThisFrame = true;
 
 			notes.forEachAlive(__inputProcessPressed);
 		}

@@ -147,7 +147,7 @@ class AssetsLibraryList extends AssetLibrary {
 			l = getCleanLibrary(l);
 
 			// TODO: do base folder scanning
-			#if MOD_SUPPORT
+			#if sys
 			if (l is IModsAssetLibrary) {
 				var lib = cast(l, IModsAssetLibrary);
 				for(e in lib.getFiles(folder))
@@ -166,7 +166,7 @@ class AssetsLibraryList extends AssetLibrary {
 			l = getCleanLibrary(l);
 
 			// TODO: do base folder scanning
-			#if MOD_SUPPORT
+			#if sys
 			if (l is IModsAssetLibrary) {
 				var lib = cast(l, IModsAssetLibrary);
 				for(e in lib.getFolders(folder))
@@ -236,7 +236,7 @@ class AssetsLibraryList extends AssetLibrary {
 
 	#if sys
 	inline function switchToSourceAssets() {
-		#if MOD_SUPPORT
+		#if sys
 		ModsFolder.modsPath = './${Main.pathBack}mods/';
 		ModsFolder.addonsPath = './${Main.pathBack}addons/';
 		#end
