@@ -1,13 +1,16 @@
 diff --git a/project.hxp b/project.hxp
 --- a/project.hxp
 +++ b/project.hxp
-@@ -995,6 +995,10 @@
+@@ -995,6 +995,12 @@
     */
    function configureCompileDefines()
    {
 +    // [0019] 双系统：把 CNE 游戏组（funkin.game / funkin.menus / funkin.options / ...）编进构建。
 +    // 只有打开这个 define，import.hx 里的 #if CNE_GAME 才会把 CNE 的整个游戏层拉进编译。
 +    setHaxedef("CNE_GAME", "1");
++
++    // CNE 源码用 REGION 标记"这是 Codename 分支"（32 处），不开会静默丢掉整段行为。
++    setHaxedef("REGION", "1");
 +
      // Add Funkin's version as a compilation flag so Polymod scripts can use it.
      setHaxedef("funkin", VERSION);
