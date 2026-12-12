@@ -227,6 +227,7 @@ class ConsoleUI {
 		GRAY, BLUE, GREEN, CYAN, RED, MAGENTA, YELLOW, WHITE
 	];
 
+	#if IMGUI_ENABLED
 	public static final consoleColors:Map<ConsoleColor, lime.tools.imgui.ImGuiFloat3Ptr> = [
 		BLACK 			=> new lime.tools.imgui.ImGuiFloat3Ptr(0.0, 0.0, 0.0),
 		DARKBLUE 		=> new lime.tools.imgui.ImGuiFloat3Ptr(0.04, 0.04, 0.76),
@@ -250,6 +251,7 @@ class ConsoleUI {
 	public static function consoleColorToImColor(color:ConsoleColor) {
 		return (consoleColors.get(color) ?? consoleColors.get(WHITE)).toImColor();
 	}
+	#end
 
 	public function displayUI() {
 		#if IMGUI_ENABLED
