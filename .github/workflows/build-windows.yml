@@ -87,24 +87,46 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
           Pop-Location
 
+      - name: Restore lime native cache
+        id: lime-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\w\libs\lime\git\ndll\Windows64
+          key: lime-268dacf-hxcpp-0376e9b-cxx20-r1
+
       # Funkin 的 lime 分支改了 C++ 原语，官方 haxelib 包里的 lime.ndll 对不上，
       # 必须用分支源码自己编出 ndll（上游 CI 也是这么做的）
       - name: Build lime native
         shell: pwsh
         run: |
           $lime = 'C:\w\libs\lime\git'
-          git -C $lime submodule update --init --recursive --depth 1
-          if ($LASTEXITCODE -ne 0) { throw 'lime 子模块拉取失败' }
+          $ndll = "$lime\ndll\Windows64"
+          $cached = Test-Path "$ndll\lime.ndll"
 
           # openal 等依赖用到了 std::ranges，MSVC 默认 C++14 会直接 C3889，必须提到 C++20
           $env:CL = '/std:c++20 /EHsc'
 
           Push-Location C:\w\engine
-          haxelib --global run lime setup
-          haxelib --global run lime rebuild cpp -64
-          if ($LASTEXITCODE -ne 0) { throw 'lime 原生库编译失败' }
+          if ($cached) {
+            Write-Host 'lime native 命中缓存，跳过 submodule 与 rebuild'
+            haxelib --global run lime setup
+            if ($LASTEXITCODE -ne 0) { throw 'lime setup 失败' }
+          } else {
+            git -C $lime submodule update --init --recursive --depth 1
+            if ($LASTEXITCODE -ne 0) { throw 'lime 子模块拉取失败' }
+            haxelib --global run lime setup
+            haxelib --global run lime rebuild cpp -64
+            if ($LASTEXITCODE -ne 0) { throw 'lime 原生库编译失败' }
+          }
           Pop-Location
-          Get-ChildItem "$lime\ndll\Windows64" | Select-Object Name, Length
+          Get-ChildItem $ndll | Select-Object Name, Length
+
+      - name: Save lime native cache
+        if: steps.lime-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\w\libs\lime\git\ndll\Windows64
+          key: lime-268dacf-hxcpp-0376e9b-cxx20-r1
 
       - name: Compile (lime build windows)
         timeout-minutes: 60
