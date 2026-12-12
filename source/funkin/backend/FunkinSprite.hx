@@ -54,6 +54,10 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 {
 	public var extra:Map<String, Dynamic> = [];
 
+	/** [兼容层] CNE 的 per-anim 帧偏移（官方 flixel 的 FlxSprite 没有此字段，这里落在 CNE 自己的基类上）**/
+	public var frameOffset(default, null):FlxPoint = FlxPoint.get();
+	public var frameOffsetAngle:Float = 0;
+
 	public var spriteAnimType:XMLAnimType = NONE;
 	public var beatAnims:Array<BeatAnim> = [];
 	public var name:String;

@@ -6,7 +6,7 @@ import sys
 import os
 
 FLIXEL_URL = "https://github.com/zeelingAQ/flixel-unified.git"
-FLIXEL_REF = "b5fff39"
+FLIXEL_REF = "88109c1"
 
 def main():
     if len(sys.argv) < 2:
