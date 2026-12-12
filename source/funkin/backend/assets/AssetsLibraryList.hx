@@ -150,7 +150,8 @@ class AssetsLibraryList extends AssetLibrary {
 			#if sys
 			if (l is IModsAssetLibrary) {
 				var lib = cast(l, IModsAssetLibrary);
-				for(e in lib.getFiles(folder))
+				var __files:Array<String> = (cast lib : Dynamic).getFiles(folder);
+				for(e in __files)
 					content.pushOnce(e);
 			}
 			#end
@@ -169,7 +170,8 @@ class AssetsLibraryList extends AssetLibrary {
 			#if sys
 			if (l is IModsAssetLibrary) {
 				var lib = cast(l, IModsAssetLibrary);
-				for(e in lib.getFolders(folder))
+				var __folders:Array<String> = (cast lib : Dynamic).getFolders(folder);
+				for(e in __folders)
 					content.pushOnce(e);
 			}
 			#end
