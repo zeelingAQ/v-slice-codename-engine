@@ -441,7 +441,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		else if (Flags.USE_LEGACY_CENTER_CAM) centeredCamera = true;
 		else centeredCamera = !isAnimate;
 		
-		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' anim loop start n=' + xml.elements.length); #end
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' anim loop start'); #end
 		for(node in xml.elements) {
 			switch(node.name) {
 				case "anim":	
