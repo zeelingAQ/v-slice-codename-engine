@@ -99,6 +99,8 @@ class CneEntry
     if (booted) return;
     booted = true;
 
+    #if !android CneLog.startWatchdog(); #end
+
     funkin.backend.system.Main.loadGameSettings();
 
     var tree = funkin.backend.assets.Paths.assetsTree;

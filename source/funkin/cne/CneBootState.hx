@@ -31,6 +31,9 @@ class CneBootState extends FlxState
 	var bg:FlxSprite;
 	var label:FlxText;
 	var prevText:FlxText;
+	var statText:FlxText;
+	var prevCache:String = '';
+	var rawCache:String = '(not read)';
 
 	var frame:Int = 0;
 	var hold:Int = HOLD_FRAMES;
@@ -47,7 +50,7 @@ class CneBootState extends FlxState
 		add(bg);
 
 		// y 放到下半屏，给 CneOverlay 的 9px 黄字让位，两者不重叠
-		label = new FlxText(8, FlxG.height * 0.55, FlxG.width - 16, '', 14);
+		label = new FlxText(8, FlxG.height * 0.66, FlxG.width - 16, '', 13);
 		label.color = FlxColor.YELLOW;
 		label.wordWrap = true;
 		label.borderStyle = FlxTextBorderStyle.OUTLINE;
@@ -56,12 +59,42 @@ class CneBootState extends FlxState
 		label.scrollFactor.set(0, 0);
 		add(label);
 
+		statText = new FlxText(10, FlxG.height * 0.62, FlxG.width - 20, '', 9);
+		statText.color = FlxColor.ORANGE;
+		statText.borderStyle = FlxTextBorderStyle.OUTLINE;
+		statText.borderSize = 1.5;
+		statText.borderColor = FlxColor.BLACK;
+		statText.scrollFactor.set(0, 0);
+		add(statText);
+
 		label.text = 'CNE probe: state created  ' + FlxG.width + 'x' + FlxG.height;
 	}
 
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
+
+		// 关键：每帧都先把「上一轮 + 本轮」刷到屏幕上，这样即使下一帧被 PlayState 卡死，
+		// 冻结的那一帧里也已经带着最新的 THIS RUN
+		if (prevText != null)
+		{
+			try
+			{
+				prevText.text = '=== LAST RUN (previous process) ===\n' + prevCache
+					+ '\n=== THIS RUN (n=' + CneLog.count + ') ===\n' + CneLog.tail(16)
+					+ '\n=== RAW SAVED TAIL (n=10) ===\n' + rawCache;
+			}
+			catch (e:Dynamic) {}
+		}
+		if (statText != null)
+		{
+			try
+			{
+				statText.text = 'boot ' + frame + '  hold ' + hold + '  phase ' + phase + '  ' + CneLog.statusText();
+			}
+			catch (e:Dynamic) {}
+		}
+
 		if (finished) return;
 		frame++;
 
@@ -86,21 +119,33 @@ class CneBootState extends FlxState
 			var prev = '(read failed)';
 			try
 			{
-				prev = CneLog.previous(26);
+				prev = CneLog.previousRun(26);
 			}
 			catch (e:Dynamic)
 			{
 				prev = '(previous THROW ' + Std.string(e) + ')';
 			}
 
-			prevText = new FlxText(8, FlxG.height * 0.22, FlxG.width - 16, '', 12);
+			prevText = new FlxText(10, 8, FlxG.width - 20, '', 10);
 			prevText.color = FlxColor.CYAN;
 			prevText.wordWrap = true;
 			prevText.borderStyle = FlxTextBorderStyle.OUTLINE;
 			prevText.borderSize = 1.5;
 			prevText.borderColor = FlxColor.BLACK;
 			prevText.scrollFactor.set(0, 0);
-			prevText.text = '=== LAST RUN (where it stopped) ===\n' + prev;
+			rawCache = '(read failed)';
+			try
+			{
+				rawCache = CneLog.savedTail(10);
+			}
+			catch (e:Dynamic)
+			{
+				rawCache = '(raw THROW ' + Std.string(e) + ')';
+			}
+
+			prevCache = prev;
+			prevText.text = '=== LAST RUN (previous process) ===\n' + prev
+				+ '\n=== RAW SAVED TAIL ===\n' + rawCache;
 			add(prevText);
 
 			label.text = 'CNE probe: frame 3 ok (previous-run read done), hold ' + Std.int(HOLD_FRAMES / 60.0) + 's';
@@ -116,7 +161,7 @@ class CneBootState extends FlxState
 
 		if (frame == 5)
 		{
-			CneLog.clearPersist();
+			CneLog.write(CneLog.MARKER);
 			CneLog.write('boot: run start');
 			return;
 		}
@@ -129,12 +174,6 @@ class CneBootState extends FlxState
 
 		if (!armed)
 		{
-			if (prevText != null)
-			{
-				remove(prevText, true);
-				prevText = null;
-			}
-
 			// 先把当前 phase 画出来，下一帧再执行
 			label.text = 'CNE probe  phase ' + phase + '/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(phase) + '\n\nsteps:\n'
 				+ CneDebug.dump();
