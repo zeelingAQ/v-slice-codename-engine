@@ -211,6 +211,16 @@ class CneEntry
    */
   public static function startCnePlayState(diff:SongDifficulty):FlxState
   {
+    try {
+      return __startCnePlayState(diff);
+    } catch (e:Dynamic) {
+      // [probe] 黑屏排查：把异常画到屏幕上而不是直接崩
+      return funkin.cne.CneDebug.errorState(e, 'CneEntry.startCnePlayState');
+    }
+  }
+
+  static function __startCnePlayState(diff:SongDifficulty):FlxState
+  {
     bootstrap();
 
     var chart:ChartData = buildChart(diff);
